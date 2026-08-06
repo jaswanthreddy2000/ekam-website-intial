@@ -495,15 +495,15 @@
           <h3>Ekam Checkout</h3>
           <span class="order-form-subtitle">Fill the form to complete your reservation.</span>
           
-          <!-- Web3Forms Integration (No Backend Email Delivery) -->
+          <!-- Submitted via fetch to the ekam-order-mailer Lambda (see app.js) -->
           <form id="order-form" method="POST">
-            <!-- Access Key: To send notifications to pvenkatabhargav@gmail.com, create a free Access Key at Web3Forms (https://web3forms.com) and replace the value below -->
-            <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
-            <input type="hidden" name="subject" value="New Soap Order - Ekam Organics">
-            <input type="hidden" name="from_name" value="Ekam Website Order">
-            
             <!-- Hidden Input populated automatically by app.js with cart items list -->
             <input type="hidden" id="order-details" name="order_details" value="">
+
+            <!-- Honeypot: hidden from people, filled in by bots. Submissions that
+                 set it are silently discarded server-side. -->
+            <input type="text" id="company-website" name="website" tabindex="-1" autocomplete="off"
+                   aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
 
             <!-- Dynamically populated cart items preview in form -->
             <div class="form-order-summary" id="form-order-summary">
@@ -726,9 +726,6 @@
       </button>
     </div>
   </div>
-
-  <!-- SmtpJS for sending raw SMTP emails from the browser -->
-  <script src="https://smtpjs.com/v3/smtp.js"></script>
 
   <!-- Main ES App Script -->
   <script src="./app.js" type="module"></script>

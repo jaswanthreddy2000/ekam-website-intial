@@ -125,7 +125,10 @@ const ingredientsData = {
   }
 };
 
-// 3. State Management & Variables
+// 3. Order submission endpoint (ekam-order-mailer Lambda behind API Gateway)
+const ORDER_API_ENDPOINT = 'https://edfthrcx98.execute-api.ap-south-1.amazonaws.com/';
+
+// 4. State Management & Variables
 let cart = JSON.parse(localStorage.getItem('ekam_cart')) || [];
 let wishlist = JSON.parse(localStorage.getItem('ekam_wishlist')) || [];
 let activeCategory = 'all';
@@ -569,112 +572,39 @@ elements.orderForm.addEventListener('submit', function (e) {
   const customRequests = document.getElementById('message').value;
   const orderDetails = elements.orderDetailsInput.value;
 
-  const emailSubject = isEnquiryMode ? "New General Enquiry - Ekam Organics" : "New Soap Order - Ekam Organics";
-  
-  // 1. Plain text body fallback for mailto
-  const emailBodyText = `Name: ${name}
-Email: ${emailInput}
-Phone: ${phone}
-Address: ${address}
-
-Custom Requests/Notes:
-${customRequests}
-
-${orderDetails}`;
-
-  // 2. HTML body formatted for SMTP email
-  const emailBodyHTML = `
-    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0d8cf; padding: 30px; border-radius: 12px; background-color: #faf6f0; color: #4A221B;">
-      <h2 style="color: #4A221B; text-align: center; border-bottom: 2px solid #CBA49D; padding-bottom: 15px; font-family: Georgia, serif; font-size: 24px; font-weight: normal; margin-top: 0;">Ekam Soap Studio</h2>
-      <p style="font-size: 15px; line-height: 1.6; margin: 10px 0;">We received a new form submission from your website storefront.</p>
-      
-      <div style="background-color: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #eee; margin: 20px 0; box-shadow: 0 4px 10px rgba(0,0,0,0.015);">
-        <p style="margin: 8px 0; font-size: 14px;"><strong>Customer Name:</strong> ${name}</p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong>Email Address:</strong> <a href="mailto:${emailInput}" style="color: #7C8B76; text-decoration: none;">${emailInput}</a></p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong>Phone Number:</strong> <a href="tel:${phone}" style="color: #7C8B76; text-decoration: none;">${phone}</a></p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong>Shipping Address:</strong> ${address}</p>
-      </div>
-
-      <h3 style="color: #4A221B; font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #e0d8cf; padding-bottom: 5px;">Reservation/Details List</h3>
-      <pre style="background-color: #ffffff; padding: 15px; border-radius: 6px; border: 1px dashed #7C8B76; font-family: monospace; font-size: 13px; line-height: 1.6; color: #4A221B; margin: 0 0 20px 0; overflow-x: auto;">${orderDetails}</pre>
-      
-      ${customRequests ? `
-        <h3 style="color: #4A221B; font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #e0d8cf; padding-bottom: 5px;">Special Delivery / Custom Requests</h3>
-        <p style="font-size: 14px; background-color: #ffffff; padding: 15px; border-radius: 6px; border: 1px solid #eee; margin: 0; line-height: 1.5;">${customRequests}</p>
-      ` : ''}
-
-      <div style="text-align: center; margin-top: 35px; font-size: 11px; color: #9E8884; border-top: 1px solid #e0d8cf; padding-top: 15px; letter-spacing: 1px; text-transform: uppercase;">
-        <p>This request was sent directly from the Ekam Store online dashboard.</p>
-      </div>
-    </div>
-  `;
-
-  // SMTP Secure Token setup. Generate a Secure Token at https://smtpjs.com/
-  // It encrypts your SMTP server settings (host, username, password) behind a secure token.
-  const secureToken = "YOUR_SMTPJS_SECURE_TOKEN";
-
-  // Fallback to mailto immediately if token is not configured
-  if (secureToken === 'YOUR_SMTPJS_SECURE_TOKEN') {
-    const mailtoUrl = `mailto:pvenkatabhargav@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBodyText)}`;
-    window.location.href = mailtoUrl;
-
-    if (cart.length > 0) {
-      cart = [];
-      saveCart();
-    }
-    elements.orderForm.reset();
-    updateFormOrderSummary();
-
-    if (activeBtn) {
-      activeBtn.disabled = false;
-      activeBtn.innerHTML = originalBtnText;
-    }
-
-    elements.modalOverlay.classList.add('active');
-    return;
-  }
-
-  // Send via SMTP using SmtpJS
-  Email.send({
-    SecureToken: secureToken,
-    To: 'pvenkatabhargav@gmail.com',
-    From: 'pvenkatabhargav@gmail.com', // Must be an authenticated sender email on your SMTP server
-    Subject: emailSubject,
-    Body: emailBodyHTML
-  })
-    .then(message => {
-      if (message === "OK") {
-        cart = [];
-        saveCart();
-        elements.orderForm.reset();
-        updateFormOrderSummary();
-        elements.modalOverlay.classList.add('active');
-      } else {
-        // Fallback to mailto if SMTP server returns an error
-        console.error('SMTPJS returned error:', message);
-        showNotification('SMTP Delivery failed. Opening mail client fallback...');
-        
-        const mailtoUrl = `mailto:pvenkatabhargav@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBodyText)}`;
-        window.location.href = mailtoUrl;
-
-        cart = [];
-        saveCart();
-        elements.orderForm.reset();
-        updateFormOrderSummary();
-        elements.modalOverlay.classList.add('active');
-      }
+  // The order email is composed and sent server-side by the ekam-order-mailer
+  // Lambda, so no mail credentials are exposed to the browser.
+  fetch(ORDER_API_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: name,
+      email: emailInput,
+      phone: phone,
+      shipping_address: address,
+      custom_requests: customRequests,
+      order_details: isEnquiryMode ? '' : orderDetails,
+      website: document.getElementById('company-website') ? document.getElementById('company-website').value : ''
     })
-    .catch(error => {
-      console.error('SMTPJS connection error. Opening mail client fallback:', error);
-      
-      const mailtoUrl = `mailto:pvenkatabhargav@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBodyText)}`;
-      window.location.href = mailtoUrl;
+  })
+    .then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'Submission failed. Please try again.');
+      }
 
-      cart = [];
-      saveCart();
+      if (cart.length > 0) {
+        cart = [];
+        saveCart();
+      }
       elements.orderForm.reset();
       updateFormOrderSummary();
       elements.modalOverlay.classList.add('active');
+      elements.body.style.overflow = 'hidden';
+    })
+    .catch(error => {
+      console.error('Order submission failed:', error);
+      showNotification(error.message || 'Could not send your request. Please call or email us directly.');
     })
     .finally(() => {
       if (activeBtn) {
