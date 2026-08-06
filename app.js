@@ -741,13 +741,15 @@ elements.checkoutBtn.addEventListener('click', () => {
 // Hamburger mobile menu triggers
 elements.menuToggle.addEventListener('click', () => {
   elements.menuToggle.classList.toggle('active');
-  elements.navMenu.classList.toggle('active');
+  const isOpen = elements.navMenu.classList.toggle('active');
+  elements.body.style.overflow = isOpen ? 'hidden' : 'auto';
 });
 
 elements.navLinks.forEach(link => {
   link.addEventListener('click', () => {
     elements.menuToggle.classList.remove('active');
     elements.navMenu.classList.remove('active');
+    elements.body.style.overflow = 'auto';
   });
 });
 

@@ -88,6 +88,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-height);
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -98,6 +100,16 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Media never overflows its container */
+img, video, iframe, svg {
+  max-width: 100%;
+}
+
+/* Long words/URLs wrap instead of forcing horizontal scroll */
+h1, h2, h3, h4, h5, h6, p, a, li, span {
+  overflow-wrap: break-word;
 }
 
 /* Custom Scrollbar */
@@ -132,7 +144,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h2 {
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
   text-align: center;
   margin-bottom: 1.5rem;
   position: relative;
@@ -435,13 +447,14 @@ header.scrolled {
    ========================================================================== */
 .hero {
   height: 100vh;
+  height: 100svh;
   min-height: 700px;
   display: flex;
   align-items: center;
   position: relative;
   padding: 0;
   background: linear-gradient(135deg, rgba(20, 36, 28, 0.45), rgba(20, 36, 28, 0.2)), 
-              url('./images/hero_soap_banner.png') center/cover no-repeat;
+              url('/images/hero_soap_banner.png') center/cover no-repeat;
   color: var(--text-white);
   overflow: hidden;
 }
@@ -487,7 +500,7 @@ header.scrolled {
 }
 
 .hero h1 {
-  font-size: clamp(3rem, 6vw, 4.8rem);
+  font-size: clamp(2.4rem, 8vw, 4.8rem);
   color: var(--text-white);
   font-weight: 300;
   line-height: 1.1;
@@ -560,7 +573,7 @@ header.scrolled {
 
 .why-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 2.5rem;
 }
 
@@ -810,7 +823,7 @@ header.scrolled {
 /* Products Grid */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 2.5rem;
 }
 
@@ -1310,7 +1323,7 @@ header.scrolled {
    ========================================================================== */
 .sustainability {
   background: linear-gradient(rgba(20, 36, 28, 0.8), rgba(20, 36, 28, 0.75)), 
-              url('./images/organic_soap_collection.png') center/cover no-repeat fixed;
+              url('/images/organic_soap_collection.png') center/cover no-repeat fixed;
   color: var(--text-white);
   text-align: center;
   padding: 10rem 0;
@@ -1966,10 +1979,11 @@ footer {
 .cart-drawer {
   position: fixed;
   top: 0;
-  right: -450px;
+  right: -100%;
   width: 100%;
   max-width: 450px;
   height: 100vh;
+  height: 100dvh;
   background-color: var(--cart-backdrop);
   z-index: 1001;
   box-shadow: var(--shadow-lg);
@@ -2268,7 +2282,7 @@ footer {
    ========================================================================== */
 
 /* Tablet Viewports */
-@screen and (max-width: 1024px) {
+@media screen and (max-width: 1024px) {
   section {
     padding: 6rem 0;
   }
@@ -2286,9 +2300,21 @@ footer {
     order: 2;
   }
   
+  /* Stacked, the card spans the full width and its text length varies, so let
+     it size to content. The card is absolutely positioned to fill a fixed
+     height on desktop; that chain needs unwinding together or it collapses. */
   .ingredient-display {
     order: 1;
-    height: 380px;
+    height: auto;
+  }
+
+  .ingredient-card-wrapper {
+    height: auto;
+  }
+
+  .ingredient-card {
+    position: relative;
+    height: auto;
   }
   
   .process-grid {
@@ -2309,9 +2335,23 @@ footer {
   .footer-grid {
     grid-template-columns: 1.5fr 1fr 1fr;
   }
-  
+
   .footer-col:last-child {
     grid-column: span 3;
+  }
+
+  /* Three across is too tight once the viewport drops below 1024 */
+  .benefits-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+  }
+
+  .nav-menu {
+    gap: 1.75rem;
+  }
+
+  .hero {
+    min-height: 600px;
   }
 }
 
@@ -2324,12 +2364,27 @@ footer {
   section {
     padding: 5rem 0;
   }
-  
+
+  .container {
+    padding: 0 1.5rem;
+  }
+
   /* Mobile Navigation */
   .menu-toggle {
     display: flex;
   }
-  
+
+  /* Markup puts the toggle before the icons; group both at the right edge */
+  .nav-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 0.5rem;
+  }
+
+  .menu-toggle {
+    order: 3;
+  }
+
   .nav-menu {
     position: fixed;
     top: 0;
@@ -2337,6 +2392,7 @@ footer {
     width: 80%;
     max-width: 320px;
     height: 100vh;
+    height: 100dvh;
     background-color: var(--bg-primary);
     border-left: var(--border-color);
     flex-direction: column;
@@ -2345,12 +2401,27 @@ footer {
     z-index: 100;
     transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: var(--shadow-lg);
+    padding: 6rem 2rem 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  
+
   .nav-menu.active {
     right: 0;
   }
-  
+
+  .nav-menu .nav-link {
+    font-size: 1rem;
+    padding: 0.75rem 0;
+  }
+
+  /* Minimum comfortable tap target */
+  .nav-icon,
+  .menu-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .story-layout {
     grid-template-columns: 1fr;
   }
@@ -2386,14 +2457,78 @@ footer {
     flex-direction: column;
     text-align: center;
   }
+
+  /* Fixed height + centred content pushed the badge up under the header on
+     short screens. Let the hero grow with its content instead. */
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    padding: calc(var(--header-height) + 2rem) 0 4rem;
+  }
+
+  .hero-content {
+    margin-top: 0;
+  }
+
+  .hero-badge {
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    padding: 0.45rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-tagline {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  /* Below 16px iOS Safari zooms the page in when a field takes focus */
+  .form-input,
+  .product-search-input {
+    font-size: 16px;
+  }
+
+  .ingredient-card {
+    padding: 2.5rem 2rem;
+  }
+
+  .products-grid {
+    gap: 2rem;
+  }
+
+  .modal-content {
+    padding: 3rem 1.75rem;
+  }
 }
 
 @media screen and (max-width: 480px) {
+  section {
+    padding: 4rem 0;
+  }
+
+  .container {
+    padding: 0 1.15rem;
+  }
+
+  .logo {
+    font-size: 1.75rem;
+  }
+
+  /* The tagline sets the logo's width and crowds the icons on narrow phones */
+  .logo-sub {
+    display: none;
+  }
+
+  .hero {
+    padding: calc(var(--header-height) + 1.5rem) 0 3rem;
+  }
+
   .hero-buttons {
     flex-direction: column;
     width: 100%;
   }
-  
+
   .hero-buttons .btn {
     width: 100%;
   }
@@ -2418,8 +2553,32 @@ footer {
   .ingredient-card {
     padding: 2rem;
   }
-  
+
   .cart-drawer {
     max-width: 100%;
+  }
+
+  .btn {
+    padding: 0.9rem 1.6rem;
+  }
+
+  .products-grid {
+    gap: 1.75rem;
+  }
+
+  .order-form-container {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .process-grid {
+    gap: 3rem;
+  }
+
+  .modal-content {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .footer-grid {
+    gap: 2.5rem;
   }
 }
